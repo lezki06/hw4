@@ -1,0 +1,29 @@
+[33mcommit c59e81c359079d37119aaae39c08c56430e06f81[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: Şevki Duhan Lezki <lezkiduhan@gmail.com>
+Date:   Sun Dec 27 23:22:20 2026 +0300
+
+    feat(form): add shared Add/Edit product form with input validations
+
+[33mcommit 58a853394652ece6150aa87bda585f1b8c4088c7[m
+Author: Şevki Duhan Lezki <lezkiduhan@gmail.com>
+Date:   Sun Dec 27 23:13:41 2026 +0300
+
+    feat(ui): build main screen layout, responsive product grid, and barcode search dialog
+
+[33mcommit a8902939ce8e940293af4c3e560dc274f7aeaba4[m
+Author: Şevki Duhan Lezki <lezkiduhan@gmail.com>
+Date:   Sun Dec 27 23:04:57 2026 +0300
+
+    feat(state): implement ProductProvider for reactive CRUD and barcode search
+
+[33mcommit 448239f5aae9def8b1b3409cbc22908a406c8e34[m
+Author: Şevki Duhan Lezki <lezkiduhan@gmail.com>
+Date:   Sun Dec 27 22:56:21 2026 +0300
+
+    feat(db): add Product model and SQLite DAO layer with CRUD tests
+
+[33mcommit c15b958a0beab709d48a5f77bce6a527f0ef4985[m
+Author: Şevki Duhan Lezki <lezkiduhan@gmail.com>
+Date:   Sun Dec 27 22:47:59 2026 +0300
+
+    chore: initialize flutter project and add sqflite & provider dependencies

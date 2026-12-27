@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/product_provider.dart';
+import '../widgets/delete_confirm_dialog.dart';
 import '../widgets/product_form_dialog.dart';
 import '../widgets/product_grid.dart';
 
@@ -124,16 +125,30 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
-  void _confirmDeleteProduct(Product product) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Delete confirmation dialog for "${product.productName}" will be connected in Step 6.',
+  Future<void> _confirmDeleteProduct(Product product) async {
+    final confirmed = await DeleteConfirmDialog.show(context, product);
+    if (!confirmed || !mounted) return;
+
+    try {
+      await context.read<ProductProvider>().deleteProduct(product.barcodeNo);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Product "${product.productName}" deleted successfully.',
+            ),
           ),
-        ),
-      );
+        );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Failed to delete product: $e')),
+        );
+    }
   }
 
   Future<void> _loadSampleProducts() async {
