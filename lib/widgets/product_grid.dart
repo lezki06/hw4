@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/product.dart';
 import '../theme/app_theme.dart';
@@ -21,6 +22,19 @@ class ProductGrid extends StatelessWidget {
 
   String _formatStock(int? stockInfo) =>
       stockInfo == null ? 'Not specified' : stockInfo.toString();
+
+  Future<void> _copyBarcode(BuildContext context, String barcode) async {
+    await Clipboard.setData(ClipboardData(text: barcode));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Barcode copied: $barcode'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,42 +97,70 @@ class ProductGrid extends StatelessWidget {
                   }),
                   cells: [
                     DataCell(
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isHighlighted) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => _copyBarcode(context, product.barcodeNo),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                child: isHighlighted
+                                    ? Padding(
+                                        key: const ValueKey('match_badge'),
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppTheme.crimsonPrimary,
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'MATCH',
+                                            style: TextStyle(
+                                              color: AppTheme.ivorySurface,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(
+                                        key: ValueKey('no_match_badge'),
+                                      ),
                               ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.crimsonPrimary,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                'MATCH',
+                              Text(
+                                product.barcodeNo,
                                 style: TextStyle(
-                                  color: AppTheme.ivorySurface,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: isHighlighted
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isHighlighted
+                                      ? AppTheme.crimsonDark
+                                      : AppTheme.charcoalInk,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                          SelectableText(
-                            product.barcodeNo,
-                            style: TextStyle(
-                              fontWeight: isHighlighted
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: isHighlighted
-                                  ? AppTheme.crimsonDark
-                                  : AppTheme.charcoalInk,
-                            ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.copy_rounded,
+                                size: 14,
+                                color: AppTheme.mutedInk.withValues(alpha: 0.7),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                     DataCell(
@@ -240,19 +282,30 @@ class ProductGrid extends StatelessWidget {
             highlightedBarcode != null &&
             product.barcodeNo == highlightedBarcode;
 
-        return Card(
+        return AnimatedContainer(
           key: ValueKey('card_${product.barcodeNo}'),
-          color: isHighlighted
-              ? AppTheme.crimsonSoftTint
-              : AppTheme.ivorySurface,
-          shape: RoundedRectangleBorder(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: isHighlighted
+                ? AppTheme.crimsonSoftTint
+                : AppTheme.ivorySurface,
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
+            border: Border.all(
               color: isHighlighted
                   ? AppTheme.crimsonPrimary
                   : AppTheme.warmBorder,
               width: isHighlighted ? 2.0 : 1.0,
             ),
+            boxShadow: isHighlighted
+                ? [
+                    BoxShadow(
+                      color: AppTheme.crimsonPrimary.withValues(alpha: 0.14),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : const [],
           ),
           child: Padding(
             padding: const EdgeInsets.all(15),
@@ -280,10 +333,13 @@ class ProductGrid extends StatelessWidget {
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Chip(
+                              ActionChip(
+                                tooltip: 'Tap to copy barcode',
+                                onPressed: () =>
+                                    _copyBarcode(context, product.barcodeNo),
                                 avatar: const Icon(
-                                  Icons.qr_code_2_rounded,
-                                  size: 15,
+                                  Icons.copy_rounded,
+                                  size: 14,
                                   color: AppTheme.crimsonPrimary,
                                 ),
                                 label: Text('Barcode: ${product.barcodeNo}'),
@@ -299,30 +355,41 @@ class ProductGrid extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (isHighlighted)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.crimsonPrimary,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'MATCH',
-                          style: TextStyle(
-                            color: AppTheme.ivorySurface,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      transitionBuilder: (child, animation) =>
+                          ScaleTransition(scale: animation, child: child),
+                      child: isHighlighted
+                          ? Container(
+                              key: const ValueKey('mobile_match_badge'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.crimsonPrimary,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'MATCH',
+                                style: TextStyle(
+                                  color: AppTheme.ivorySurface,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(
+                              key: ValueKey('mobile_no_match'),
+                            ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,

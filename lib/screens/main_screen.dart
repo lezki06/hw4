@@ -393,46 +393,54 @@ class _MainScreenState extends State<MainScreen> {
                     );
                   },
                 ),
-                if (hasActiveHighlight &&
-                    provider.highlightedProduct != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.crimsonSoftTint,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppTheme.crimsonSoftBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.verified_rounded,
-                          size: 18,
-                          color: AppTheme.crimsonPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Highlighted match: ${provider.highlightedProduct!.productName} '
-                            '(${provider.highlightedProduct!.barcodeNo})',
-                            style: const TextStyle(
-                              color: AppTheme.crimsonDark,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13.5,
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  child: hasActiveHighlight &&
+                          provider.highlightedProduct != null
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.crimsonSoftTint,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppTheme.crimsonSoftBorder,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.verified_rounded,
+                                  size: 18,
+                                  color: AppTheme.crimsonPrimary,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Highlighted match: ${provider.highlightedProduct!.productName} '
+                                    '(${provider.highlightedProduct!.barcodeNo})',
+                                    style: const TextStyle(
+                                      color: AppTheme.crimsonDark,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _clearSearch,
+                                  child: const Text('Clear Highlight'),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: _clearSearch,
-                          child: const Text('Clear Highlight'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ),
