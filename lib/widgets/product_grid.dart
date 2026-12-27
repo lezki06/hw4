@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
+import '../theme/app_theme.dart';
 
 class ProductGrid extends StatelessWidget {
   final List<Product> products;
@@ -34,23 +35,27 @@ class ProductGrid extends StatelessWidget {
   }
 
   Widget _buildDesktopDataTable(BuildContext context, double maxWidth) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Card(
-      elevation: 1,
       clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: maxWidth - 8),
+            constraints: BoxConstraints(minWidth: maxWidth - 2),
             child: DataTable(
               showCheckboxColumn: false,
-              columnSpacing: 20,
-              horizontalMargin: 16,
-              headingRowColor: WidgetStatePropertyAll(
-                colorScheme.surfaceContainerHighest,
+              columnSpacing: 22,
+              horizontalMargin: 18,
+              headingRowHeight: 48,
+              dataRowMinHeight: 54,
+              dataRowMaxHeight: 60,
+              headingTextStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppTheme.crimsonDark,
+                fontSize: 13,
+              ),
+              headingRowColor: const WidgetStatePropertyAll(
+                AppTheme.warmCream,
               ),
               columns: const [
                 DataColumn(label: Text('Barcode')),
@@ -72,9 +77,7 @@ class ProductGrid extends StatelessWidget {
                   selected: isHighlighted,
                   color: WidgetStateProperty.resolveWith((states) {
                     if (isHighlighted) {
-                      return colorScheme.primaryContainer.withValues(
-                        alpha: 0.55,
-                      );
+                      return AppTheme.crimsonSoftTint;
                     }
                     return null;
                   }),
@@ -84,19 +87,35 @@ class ProductGrid extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (isHighlighted) ...[
-                            Icon(
-                              Icons.label_important,
-                              size: 18,
-                              color: colorScheme.primary,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.crimsonPrimary,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'MATCH',
+                                style: TextStyle(
+                                  color: AppTheme.ivorySurface,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                           ],
                           SelectableText(
                             product.barcodeNo,
                             style: TextStyle(
                               fontWeight: isHighlighted
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isHighlighted
+                                  ? AppTheme.crimsonDark
+                                  : AppTheme.charcoalInk,
                             ),
                           ),
                         ],
@@ -107,33 +126,43 @@ class ProductGrid extends StatelessWidget {
                         product.productName,
                         style: TextStyle(
                           fontWeight: isHighlighted
-                              ? FontWeight.bold
-                              : FontWeight.w500,
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                         ),
                       ),
                     ),
-                    DataCell(Text(product.category)),
+                    DataCell(
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.offWhiteBackground,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppTheme.warmBorder),
+                        ),
+                        child: Text(
+                          product.category,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                     DataCell(Text(_formatCurrency(product.unitPrice))),
                     DataCell(Text('%${product.taxRate}')),
                     DataCell(
                       Text(
                         _formatCurrency(product.price),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    DataCell(
-                      Text(
-                        _formatStock(product.stockInfo),
-                        style: TextStyle(
-                          fontStyle: product.stockInfo == null
-                              ? FontStyle.italic
-                              : FontStyle.normal,
-                          color: product.stockInfo == null
-                              ? colorScheme.outline
-                              : null,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.crimsonPrimary,
                         ),
                       ),
                     ),
+                    DataCell(_buildStockBadge(product.stockInfo)),
                     DataCell(
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -141,15 +170,20 @@ class ProductGrid extends StatelessWidget {
                           IconButton(
                             key: ValueKey('edit_${product.barcodeNo}'),
                             tooltip: 'Edit Product',
-                            icon: const Icon(Icons.edit_outlined),
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: AppTheme.charcoalInk,
+                              size: 20,
+                            ),
                             onPressed: () => onEdit(product),
                           ),
                           IconButton(
                             key: ValueKey('delete_${product.barcodeNo}'),
                             tooltip: 'Delete Product',
-                            icon: Icon(
+                            icon: const Icon(
                               Icons.delete_outline,
-                              color: colorScheme.error,
+                              color: AppTheme.dangerRed,
+                              size: 20,
                             ),
                             onPressed: () => onDelete(product),
                           ),
@@ -166,12 +200,40 @@ class ProductGrid extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileCardList(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _buildStockBadge(int? stockInfo) {
+    if (stockInfo == null) {
+      return const Text(
+        'Not specified',
+        style: TextStyle(
+          fontStyle: FontStyle.italic,
+          color: AppTheme.mutedInk,
+          fontSize: 12.5,
+        ),
+      );
+    }
 
+    final isOut = stockInfo == 0;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: isOut ? AppTheme.crimsonSoftTint : AppTheme.warmCream,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        stockInfo.toString(),
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12.5,
+          color: isOut ? AppTheme.crimsonPrimary : AppTheme.charcoalInk,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileCardList(BuildContext context) {
     return ListView.separated(
       itemCount: products.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final product = products[index];
         final isHighlighted =
@@ -180,18 +242,20 @@ class ProductGrid extends StatelessWidget {
 
         return Card(
           key: ValueKey('card_${product.barcodeNo}'),
-          elevation: isHighlighted ? 3 : 1,
           color: isHighlighted
-              ? colorScheme.primaryContainer.withValues(alpha: 0.45)
-              : null,
+              ? AppTheme.crimsonSoftTint
+              : AppTheme.ivorySurface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: isHighlighted
-                ? BorderSide(color: colorScheme.primary, width: 2)
-                : BorderSide(color: colorScheme.outlineVariant),
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: isHighlighted
+                  ? AppTheme.crimsonPrimary
+                  : AppTheme.warmBorder,
+              width: isHighlighted ? 2.0 : 1.0,
+            ),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -205,20 +269,29 @@ class ProductGrid extends StatelessWidget {
                           Text(
                             product.productName,
                             style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.charcoalInk,
+                                ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Wrap(
                             spacing: 8,
-                            runSpacing: 4,
+                            runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Chip(
+                                avatar: const Icon(
+                                  Icons.qr_code_2_rounded,
+                                  size: 15,
+                                  color: AppTheme.crimsonPrimary,
+                                ),
                                 label: Text('Barcode: ${product.barcodeNo}'),
                                 visualDensity: VisualDensity.compact,
                               ),
                               Chip(
                                 label: Text(product.category),
+                                backgroundColor: AppTheme.warmCream,
                                 visualDensity: VisualDensity.compact,
                               ),
                             ],
@@ -229,68 +302,101 @@ class ProductGrid extends StatelessWidget {
                     if (isHighlighted)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                          horizontal: 9,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: colorScheme.primary,
+                          color: AppTheme.crimsonPrimary,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
+                        child: const Text(
                           'MATCH',
                           style: TextStyle(
-                            color: colorScheme.onPrimary,
+                            color: AppTheme.ivorySurface,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
+                            letterSpacing: 0.4,
                           ),
                         ),
                       ),
                   ],
                 ),
-                const Divider(height: 18),
-                Wrap(
-                  spacing: 18,
-                  runSpacing: 8,
-                  children: [
-                    _InfoTile(
-                      label: 'Unit Price',
-                      value: _formatCurrency(product.unitPrice),
-                    ),
-                    _InfoTile(label: 'Tax Rate', value: '%${product.taxRate}'),
-                    _InfoTile(
-                      label: 'Price',
-                      value: _formatCurrency(product.price),
-                      emphasize: true,
-                    ),
-                    _InfoTile(
-                      label: 'Stock',
-                      value: _formatStock(product.stockInfo),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isHighlighted
+                        ? AppTheme.ivorySurface
+                        : AppTheme.offWhiteBackground,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.warmBorder),
+                  ),
+                  child: Wrap(
+                    spacing: 20,
+                    runSpacing: 10,
+                    children: [
+                      _InfoTile(
+                        label: 'Unit Price',
+                        value: _formatCurrency(product.unitPrice),
+                      ),
+                      _InfoTile(
+                        label: 'Tax Rate',
+                        value: '%${product.taxRate}',
+                      ),
+                      _InfoTile(
+                        label: 'Price',
+                        value: _formatCurrency(product.price),
+                        emphasize: true,
+                      ),
+                      _InfoTile(
+                        label: 'Stock',
+                        value: _formatStock(product.stockInfo),
+                        muted: product.stockInfo == null,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton.icon(
+                    OutlinedButton.icon(
                       key: ValueKey('edit_${product.barcodeNo}'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.charcoalInk,
+                        side: const BorderSide(color: AppTheme.warmBorder),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
                       onPressed: () => onEdit(product),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      icon: const Icon(Icons.edit_outlined, size: 17),
                       label: const Text('Edit'),
                     ),
                     const SizedBox(width: 8),
-                    TextButton.icon(
+                    OutlinedButton.icon(
                       key: ValueKey('delete_${product.barcodeNo}'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppTheme.dangerRed,
+                        backgroundColor: AppTheme.crimsonSoftTint,
+                        side: const BorderSide(
+                          color: AppTheme.crimsonSoftBorder,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
                       onPressed: () => onDelete(product),
-                      icon: Icon(
-                        Icons.delete_outline,
-                        size: 18,
-                        color: colorScheme.error,
-                      ),
-                      label: Text(
-                        'Delete',
-                        style: TextStyle(color: colorScheme.error),
-                      ),
+                      icon: const Icon(Icons.delete_outline, size: 17),
+                      label: const Text('Delete'),
                     ),
                   ],
                 ),
@@ -307,11 +413,13 @@ class _InfoTile extends StatelessWidget {
   final String label;
   final String value;
   final bool emphasize;
+  final bool muted;
 
   const _InfoTile({
     required this.label,
     required this.value,
     this.emphasize = false,
+    this.muted = false,
   });
 
   @override
@@ -322,15 +430,22 @@ class _InfoTile extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          style: const TextStyle(
+            fontSize: 11.5,
+            color: AppTheme.mutedInk,
+            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           value,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: emphasize ? FontWeight.bold : FontWeight.w500,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: emphasize ? FontWeight.w800 : FontWeight.w600,
+            fontStyle: muted ? FontStyle.italic : FontStyle.normal,
+            color: emphasize
+                ? AppTheme.crimsonPrimary
+                : (muted ? AppTheme.mutedInk : AppTheme.charcoalInk),
           ),
         ),
       ],

@@ -201,11 +201,18 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      isEdit ? Icons.edit_note : Icons.add_box_outlined,
-                      color: colorScheme.primary,
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        isEdit ? Icons.edit_note : Icons.add_box_outlined,
+                        color: colorScheme.primary,
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         isEdit ? 'Edit Product' : 'Add New Product',
@@ -216,7 +223,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const Divider(height: 22),
                 Flexible(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.only(top: 4, bottom: 4),

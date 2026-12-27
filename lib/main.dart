@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'database/database_factory_config.dart';
 import 'providers/product_provider.dart';
 import 'screens/main_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,10 +25,7 @@ class StoreProductApp extends StatelessWidget {
     final app = MaterialApp(
       title: 'Store Barcode Query',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.lightTheme,
       home: const MainScreen(),
     );
 
