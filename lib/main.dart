@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'database/database_factory_config.dart';
+import 'providers/product_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,11 +11,16 @@ void main() {
 }
 
 class StoreProductApp extends StatelessWidget {
-  const StoreProductApp({super.key});
+  final ProductProvider? productProvider;
+
+  const StoreProductApp({
+    super.key,
+    this.productProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final app = MaterialApp(
       title: 'Store Barcode Query',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -26,30 +33,55 @@ class StoreProductApp extends StatelessWidget {
           backgroundColor: Colors.blueGrey,
           foregroundColor: Colors.white,
         ),
-        body: const Center(
-          child: Card(
-            margin: EdgeInsets.all(24),
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.qr_code_scanner, size: 48, color: Colors.blueGrey),
-                  SizedBox(height: 12),
-                  Text(
-                    'Store Barcode Application Initialized',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        body: Consumer<ProductProvider>(
+          builder: (context, provider, _) {
+            return Center(
+              child: Card(
+                margin: const EdgeInsets.all(24),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.qr_code_scanner,
+                        size: 48,
+                        color: Colors.blueGrey,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Store Barcode Application Initialized',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        provider.isLoading
+                            ? 'Veritabanı yükleniyor...'
+                            : 'ProductProvider aktif — Kayıtlı ürün sayısı: ${provider.products.length}',
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'SQLite ProductTable ve DAO katmanı hazır.',
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
+    );
+
+    if (productProvider != null) {
+      return ChangeNotifierProvider<ProductProvider>.value(
+        value: productProvider!,
+        child: app,
+      );
+    }
+
+    return ChangeNotifierProvider<ProductProvider>(
+      create: (_) => ProductProvider()..loadProducts(),
+      child: app,
     );
   }
 }
