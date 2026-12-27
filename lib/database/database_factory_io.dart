@@ -8,3 +8,8 @@ void configurePlatformDatabaseFactory() {
     databaseFactory = databaseFactoryFfi;
   }
 }
+
+DatabaseFactory get testDatabaseFactory {
+  sqfliteFfiInit();
+  return databaseFactoryFfiNoIsolate;
+}

@@ -59,11 +59,12 @@ class DatabaseHelper {
 
   /// Opens an isolated in-memory SQLite database for unit and widget tests.
   static Future<Database> openInMemoryDatabase() async {
-    ensureDatabaseFactoryConfigured();
-    return openDatabase(
+    return platformTestDatabaseFactory.openDatabase(
       inMemoryDatabasePath,
-      version: databaseVersion,
-      onCreate: onCreateDatabase,
+      options: OpenDatabaseOptions(
+        version: databaseVersion,
+        onCreate: onCreateDatabase,
+      ),
     );
   }
 
