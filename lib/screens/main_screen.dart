@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/product_provider.dart';
+import '../widgets/product_form_dialog.dart';
 import '../widgets/product_grid.dart';
 
 class MainScreen extends StatefulWidget {
@@ -66,10 +67,12 @@ class _MainScreenState extends State<MainScreen> {
           ),
           actions: [
             TextButton(
+              key: const ValueKey('not_found_cancel_button'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
               child: const Text('Cancel'),
             ),
             FilledButton(
+              key: const ValueKey('not_found_add_button'),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Add Product'),
             ),
@@ -83,25 +86,42 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
-  void _openAddProductForm({String? initialBarcode}) {
-    final label = (initialBarcode != null && initialBarcode.isNotEmpty)
-        ? 'Add Product form (Barcode: $initialBarcode) will be connected in Step 5.'
-        : 'Add Product form will be connected in Step 5.';
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(label)));
+  Future<void> _openAddProductForm({String? initialBarcode}) async {
+    final addedProduct = await ProductFormDialog.show(
+      context,
+      initialBarcode: initialBarcode,
+    );
+
+    if (addedProduct != null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Product "${addedProduct.productName}" added successfully.',
+            ),
+          ),
+        );
+    }
   }
 
-  void _openEditProductForm(Product product) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Edit form for "${product.productName}" will be connected in Step 5.',
+  Future<void> _openEditProductForm(Product product) async {
+    final updatedProduct = await ProductFormDialog.show(
+      context,
+      existingProduct: product,
+    );
+
+    if (updatedProduct != null && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Product "${updatedProduct.productName}" updated successfully.',
+            ),
           ),
-        ),
-      );
+        );
+    }
   }
 
   void _confirmDeleteProduct(Product product) {
@@ -178,6 +198,7 @@ class _MainScreenState extends State<MainScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.tonalIcon(
+              key: const ValueKey('appbar_add_product_button'),
               onPressed: () => _openAddProductForm(),
               icon: const Icon(Icons.add),
               label: const Text('Add Product'),

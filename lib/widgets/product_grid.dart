@@ -25,7 +25,7 @@ class ProductGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 760) {
+        if (constraints.maxWidth >= 880) {
           return _buildDesktopDataTable(context, constraints.maxWidth);
         }
         return _buildMobileCardList(context);
@@ -47,6 +47,8 @@ class ProductGrid extends StatelessWidget {
             constraints: BoxConstraints(minWidth: maxWidth - 8),
             child: DataTable(
               showCheckboxColumn: false,
+              columnSpacing: 20,
+              horizontalMargin: 16,
               headingRowColor: WidgetStatePropertyAll(
                 colorScheme.surfaceContainerHighest,
               ),
